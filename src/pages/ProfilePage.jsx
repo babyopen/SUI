@@ -1,7 +1,10 @@
-import { useState } from 'react'
-import { Button, Dialog, Glass, SegmentedControl, ToolbarTitle } from 'glisse'
+import { useRef, useState } from 'react'
+import { Button, Dialog, Glass, SegmentedControl, Switch, ToolbarTitle } from 'glisse'
 import { loadSettings, saveSettings, resetSettings } from '../settings'
 import { showToast } from '../ui/Toast'
+
+// 备份涵盖的全部本地存储键（zustand persist + 应用设置）
+const EXPORT_KEYS = ['react_gemini_filter', 'safil_settings_v1']
 
 const THEME_ITEMS = [
   { value: 'auto', label: '跟随系统' },
@@ -23,15 +26,62 @@ const SHAPE_ITEMS = [
 
 /**
  * 设置页（原「我的」页）。
- * 外观自定义（主题 / 强调色 / 边角形状）+ 数据管理，
- * 控件均按 Glisse Button / SegmentedControl / Dialog 规范实现。
+ * 外观自定义（主题 / 强调色 / 边角形状）、玻璃效果开关 + 数据管理，
+ * 控件均按 Glisse Button / SegmentedControl / Switch / Dialog 规范实现。
  */
 export default function ProfilePage() {
   const [settings, setSettings] = useState(loadSettings)
   const [confirmClear, setConfirmClear] = useState(false)
   const [clearing, setClearing] = useState(false)
+  const [pendingImport, setPendingImport] = useState(null) // { data, fileName }
+  const fileRef = useRef(null)
 
   const update = (patch) => setSettings(saveSettings(patch))
+
+  const handleExport = () => {
+    const data = {}
+    let n = 0
+    EXPORT_KEYS.forEach((k) => {
+      const v = localStorage.getItem(k)
+      if (v != null) {
+        data[k] = v
+        n += 1
+      }
+    })
+    if (!n) {
+      showToast('暂无可导出的数据')
+      return
+    }
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `safil-backup-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(a.href)
+    showToast('已导出备份文件')
+  }
+
+  const handleImportFile = (file) => {
+    if (!file) return
+    file
+      .text()
+      .then((text) => {
+        const parsed = JSON.parse(text)
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('bad')
+        const data = {}
+        EXPORT_KEYS.forEach((k) => {
+          if (typeof parsed[k] === 'string') data[k] = parsed[k]
+        })
+        if (!Object.keys(data).length) throw new Error('empty')
+        setPendingImport({ data, fileName: file.name })
+      })
+      .catch(() => showToast('备份文件格式不正确'))
+  }
+
+  const applyImport = () => {
+    Object.entries(pendingImport.data).forEach(([k, v]) => localStorage.setItem(k, v))
+    location.reload()
+  }
 
   const handleReset = () => {
     setSettings(resetSettings())
@@ -86,12 +136,76 @@ export default function ProfilePage() {
 
       <Glass className="card settings-card" variant="regular" style={{ borderRadius: 'var(--radius)' }}>
         <div className="settings-head">
+          <ToolbarTitle title="玻璃效果" />
+        </div>
+        <div className="settings-body">
+          <div className="settings-row">
+            <span className="settings-label">
+              折射
+              <span className="settings-sub">玻璃弯曲背后的内容，关闭可提升性能</span>
+            </span>
+            <Switch
+              aria-label="折射效果"
+              checked={settings.refraction}
+              onCheckedChange={(v) => update({ refraction: v })}
+            />
+          </div>
+          <div className="settings-row">
+            <span className="settings-label">
+              按压弹性
+              <span className="settings-sub">按压时玻璃拉伸、回弹并跟随指针</span>
+            </span>
+            <Switch
+              aria-label="按压弹性"
+              checked={settings.pressStretch}
+              onCheckedChange={(v) => update({ pressStretch: v })}
+            />
+          </div>
+        </div>
+      </Glass>
+
+      <Glass className="card settings-card" variant="regular" style={{ borderRadius: 'var(--radius)' }}>
+        <div className="settings-head">
           <ToolbarTitle title="数据" />
         </div>
         <div className="settings-body">
           <div className="settings-row">
             <span className="settings-label">
-              恢复默认外观设置
+              导出本地数据
+              <span className="settings-sub">筛选、排除、方案与设置存为 JSON 备份</span>
+            </span>
+            <Button
+              icon={<i className="fa-solid fa-download" aria-hidden="true" />}
+              onClick={handleExport}
+            >
+              导出
+            </Button>
+          </div>
+          <div className="settings-row">
+            <span className="settings-label">
+              导入备份文件
+              <span className="settings-sub">将覆盖当前对应的本地数据</span>
+            </span>
+            <Button
+              icon={<i className="fa-solid fa-upload" aria-hidden="true" />}
+              onClick={() => fileRef.current?.click()}
+            >
+              导入
+            </Button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json,.json"
+              style={{ display: 'none' }}
+              onChange={(e) => {
+                handleImportFile(e.target.files?.[0])
+                e.target.value = ''
+              }}
+            />
+          </div>
+          <div className="settings-row">
+            <span className="settings-label">
+              恢复默认外观与玻璃设置
               <span className="settings-sub">不影响筛选与方案数据</span>
             </span>
             <Button
@@ -145,6 +259,23 @@ export default function ProfilePage() {
             <Button onClick={() => setConfirmClear(false)}>取消</Button>
             <Button destructive loading={clearing} onClick={handleClear}>
               清空
+            </Button>
+          </>
+        }
+      />
+
+      <Dialog
+        open={pendingImport != null}
+        onOpenChange={(o) => {
+          if (!o) setPendingImport(null)
+        }}
+        title="确认导入数据"
+        description={`将用「${pendingImport?.fileName ?? ''}」覆盖当前对应的本地数据，导入后页面会重新加载。`}
+        actions={
+          <>
+            <Button onClick={() => setPendingImport(null)}>取消</Button>
+            <Button variant="filled" onClick={applyImport}>
+              导入
             </Button>
           </>
         }
