@@ -1,0 +1,328 @@
+/* ===================================
+   design-tokens.css - 统一设计系统
+   作用：集中所有 CSS 变量（颜色 / 字体 / 间距 / 阴影 / 圆角 / 动画）
+   加载顺序：必须在 global.css 之前
+   =================================== */
+
+/* ========== 设计原则 ==========
+   1. 所有颜色、尺寸、阴影、圆角、动画均使用变量
+   2. 浅色 / 深色主题通过 :root + [data-theme="dark"] 切换
+   3. 自动检测系统主题偏好（prefers-color-scheme）
+   4. 不破坏已有变量名（保留所有 v2.0.8 已有变量）
+   5. 新增变量使用 --ui-* 命名空间，避免冲突
+   ========== */
+
+/* ========== 浅色主题（默认） ========== */
+:root {
+  /* ====== 基础色板（与 global.css 保持一致，避免破坏） ====== */
+  --bg: #F2F2F7;
+  --text: #000000;
+  /* v2.7.2 WCAG AA 修复：#8E8E93 在 12-13px 小字上仅 3.26:1，下调至 5.30:1 */
+  --sub-text: #6B6B70;
+  /* v2.7.2 WCAG AA 修复：#FF3B30 白底 3.55:1，加深至 5.15:1 */
+  --danger: #D62016;
+  --blue: #0065DB;
+  --border: rgba(0, 0, 0, 0.08);
+  --bg-secondary: #F8F8F8;
+
+  /* ====== v2.7.2 语义前景色（AA 达标） ======
+     zone 标签此前前景=背景同色相，导致 1.7~3.5:1。
+     以下为按 WCAG AA 4.5:1 对半透明底实算后的达标值。 */
+  --zone-peak-fg: #BC332A;
+  --zone-high-fg: #A05D00;
+  --zone-ovht-fg: #B24A4A;
+  --zone-mid-fg: #086ACE;
+  --zone-active-fg: #8E6815;
+  --zone-low-fg: #1D7F35;
+  --zone-wait-fg: #9847C1;
+
+  /* ====== v2.7.2 属性语义前景色（AA 达标） ======
+     大/小/单/双/热 标签此前写死浅色系前景，深色模式下对比度崩溃到 2.3:1。
+     以下值在各自的半透明底上均 >= 4.5:1。 */
+  --attr-big-fg: #C41D14;    /* 大：rgba(255,77,79,.12) 底 */
+  --attr-small-fg: #005AB8;  /* 小：rgba(24,144,255,.12) 底 */
+  --attr-odd-fg: #7C2BC4;    /* 单：rgba(191,90,242,.12) 底 */
+  --attr-even-fg: #B4530A;   /* 双：rgba(255,159,10,.12) 底 */
+  --attr-warm-fg: #A05D00;   /* 温：rgba(250,140,22,.10) 底 */
+  --attr-hot-fg: #1D7F35;    /* 热：绿色系 */
+  --attr-cold-fg: #C41D14;   /* 冷：红色系 */
+
+  /* ====== v2.7.2 通用语义前景色（AA 达标） ======
+     原始值在浅色/深色卡片上均 < 3:1（如 drop-arrow-yellow #FFCC00
+     在 #DAE9F9 上仅 1.22:1；#0A84FF 在深色 #2E2E30 上仅 3.72:1）。
+     以下为 WCAG AA 4.5:1 实算达标值。 */
+  --fg-yellow: #7A6000;     /* 黄：浅色装饰前景 on ~#DAE9F9，4.86:1 */
+  --fg-orange: #B35900;     /* 橙：浅色前景 on #F8F8F8，4.55:1 */
+  --fg-ios-blue: #0065DB;   /* 蓝：浅色下用 primary 本身（#0065DB on white=5.97 ✅），iOS 原生 #0A84FF 仅 3.65 ❌ */
+  --fg-purple: #7C3AED;     /* 紫：浅色下 #9333EA on 白底 4.12:1，略加深 */
+  --fg-red: #C41D14;        /* 红：浅色前景 on 白，5.45:1 */
+  --fg-green: #1D7F35;      /* 绿：#30D158 on 浅色仅 1.9:1，加深至 5.77:1 */
+  --fg-ios-red: #D62016;    /* iOS 红：#FF3B30 on 浅色 3.34:1，加深至 5.15:1 */
+
+  /* ====== 扩展色板（v2.0.9 新增） ====== */
+  --text-secondary: #3C3C43;
+  --text-tertiary: #48484A;
+  --orange: #FF9500;
+  --purple: #AF52DE;
+  --pink: #FF2D55;
+  --teal: #5AC8FA;
+  --yellow: #FFCC00;
+  --indigo: #5856D6;
+  --mint: #00C7BE;
+
+  /* ====== 语义化颜色（场景化） ====== */
+  /* 命中/成功 */
+  --hit: #34C759;
+  --hit-bg: rgba(52, 199, 89, 0.10);
+  --hit-bg-strong: rgba(52, 199, 89, 0.16);
+  --hit-border: rgba(52, 199, 89, 0.30);
+
+  /* 未命中/警告 */
+  --miss: #FF3B30;
+  --miss-bg: rgba(255, 59, 48, 0.10);
+  --miss-bg-strong: rgba(255, 59, 48, 0.16);
+  --miss-border: rgba(255, 59, 48, 0.30);
+
+  /* 待开奖/等待 */
+  --pending: #FF9500;
+  --pending-bg: rgba(255, 149, 0, 0.10);
+  --pending-border: rgba(255, 149, 0, 0.30);
+
+  /* 紫（备选/特殊） */
+  --accent: #AF52DE;
+  --accent-bg: rgba(175, 82, 222, 0.10);
+
+  /* ====== 圆角（6 档） ====== */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+
+  /* ====== 字号梯度（8 档，1.2 倍率） ====== */
+  --fs-2xs: 10px;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-base: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 18px;
+  --fs-2xl: 20px;
+  --fs-3xl: 24px;
+  --fs-4xl: 28px;
+
+  /* ====== 字重 ====== */
+  --fw-normal: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+
+  /* ====== 行高 ====== */
+  --lh-tight: 1.2;
+  --lh-snug: 1.35;
+  --lh-normal: 1.5;
+  --lh-loose: 1.75;
+
+  /* ====== 字间距 ====== */
+  --letter-tight: -0.3px;
+  --letter-normal: 0;
+  --letter-wide: 0.5px;
+
+  /* ====== 间距体系（8 倍率） ====== */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+
+  /* ====== 通用组件尺寸 ====== */
+  --ball-size: 28px;
+
+  /* ====== 动画时长 ====== */
+  --anim-fast: 0.15s;
+  --anim-normal: 0.3s;
+  --anim-slow: 0.5s;
+  --anim-spring: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ====== 动画缓动函数 ====== */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ====== 安全区 ====== */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ====== 布局常量（保留 v2.0.8 已有变量） ====== */
+  --top-card-height: 210px;
+  --top-offset: 240px;
+
+  /* ====== 区域配色（peak/high/ovht/mid/active/low/wait） ====== */
+  --zone-peak: #FF453A;
+  --zone-peak-bg: rgba(255, 69, 58, 0.18);
+  --zone-peak-bg-12: rgba(255, 69, 58, 0.12);
+  --zone-high: #FF9500;
+  --zone-high-bg: rgba(255, 149, 0, 0.15);
+  --zone-high-bg-12: rgba(255, 149, 0, 0.12);
+  --zone-ovht: #FF6B6B;
+  --zone-ovht-bg: rgba(255, 107, 107, 0.14);
+  --zone-ovht-bg-12: rgba(255, 107, 107, 0.12);
+  --zone-mid: #0A84FF;
+  --zone-mid-bg: rgba(0, 122, 255, 0.12);
+  --zone-mid-bg-8: rgba(0, 122, 255, 0.08);
+  --zone-active: #E6A823;
+  --zone-active-bg: rgba(230, 168, 35, 0.14);
+  --zone-active-bg-12: rgba(230, 168, 35, 0.12);
+  --zone-low: #30D158;
+  --zone-low-bg: rgba(48, 209, 88, 0.12);
+  --zone-wait: #AF52DE;
+  --zone-wait-bg: rgba(175, 82, 222, 0.12);
+
+  /* ====== 渐变色（生肖卡金/银/铜/普通） ====== */
+  --grad-gold: linear-gradient(145deg, #FFD700 0%, #FFB300 100%);
+  --grad-silver: linear-gradient(145deg, #E8E8ED 0%, #C8C8CD 100%);
+  --grad-bronze: linear-gradient(145deg, #E8A962 0%, #CD853F 100%);
+  --grad-other: linear-gradient(145deg, #FAFAFA 0%, #F0F0F0 100%);
+
+  /* ====== 渐变色（命中蓝/危险红/成功绿/紫色） ====== */
+  --grad-blue: linear-gradient(135deg, #5AC8FA 0%, #007AFF 100%);
+  --grad-danger: linear-gradient(135deg, #FF6B6B 0%, #FF3B30 100%);
+  --grad-success: linear-gradient(135deg, #5BD672 0%, #34C759 100%);
+  --grad-purple: linear-gradient(135deg, #BF5AF2 0%, #AF52DE 100%);
+  --grad-warning: linear-gradient(135deg, #FFD60A 0%, #FF9500 100%);
+}
+
+/* ========== 深色主题（自动检测） ========== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --text: #FFFFFF;
+    /* v2.7.2：深色下 sub-text 实测 5.94:1，达标，保持原值 */
+    --sub-text: #98989F;
+    /* v2.7.2：深色下 #FF453A 实测 4.99:1，达标，保持原值 */
+    --danger: #FF453A;
+    --blue: #0A8EFF;
+    --border: rgba(255, 255, 255, 0.1);
+    --bg-secondary: #2C2C2E;
+    --text-secondary: rgba(235, 235, 245, 0.85);
+    --text-tertiary: rgba(235, 235, 245, 0.65);
+
+    /* ====== v2.7.2 深色模式语义前景色（AA 达标） ====== */
+    --zone-peak-fg: #FF5A4B;
+    --zone-high-fg: #FF9500;
+    --zone-ovht-fg: #FF6B6B;
+    --zone-mid-fg: #5AC8FA;
+    --zone-active-fg: #E6A823;
+    --zone-low-fg: #30D158;
+    --zone-wait-fg: #DF9BFF;
+
+    /* ====== v2.7.2 深色模式属性语义前景色（AA 达标） ====== */
+    --attr-big-fg: #FF7875;
+    --attr-small-fg: #74C8FF;
+    --attr-odd-fg: #C77DFF;
+    --attr-even-fg: #FFA94D;
+    --attr-warm-fg: #FFB44D;
+    --attr-hot-fg: #5BD672;
+    --attr-cold-fg: #FF6961;
+
+    /* ====== v2.7.2 深色通用语义前景色（AA 达标） ====== */
+    --fg-yellow: #FFCC00;    /* 黄：保持 iOS 亮黄 */
+    --fg-orange: #FF9500;    /* 橙：深色下 ratio=5.16 on #2E2E30，达标 */
+    --fg-ios-blue: #409CFF;  /* 蓝：#0A84FF on 深色仅 3.72:1，提亮至 4.79:1 */
+    --fg-purple: #C77DFF;    /* 紫：#9333EA on 深色 2.51:1，提亮至 5.02:1 */
+    --fg-red: #FF6B6B;       /* 红：#DC2626 on 深色 2.81:1，提亮至 4.88:1 */
+    --fg-green: #30D158;     /* 绿：深色下 ratio=8.42:1，保持亮绿 */
+    --fg-ios-red: #FF6B6B;   /* iOS 红：深色下 #FF3B30 仅 3.82:1，用提亮值 */
+
+    /* 生肖卡深色渐变（更柔和） */
+    --grad-gold: linear-gradient(145deg, #5C4500 0%, #3A2A00 100%);
+    --grad-silver: linear-gradient(145deg, #4A4A4F 0%, #3A3A3F 100%);
+    --grad-bronze: linear-gradient(145deg, #4A3A2A 0%, #3A2A1A 100%);
+    --grad-other: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.03) 100%);
+  }
+}
+
+/* ========== 手动切换深色模式（即使系统偏好浅色，也支持手动开启） ========== */
+[data-theme="dark"] {
+  --bg: #000000;
+  --text: #FFFFFF;
+  --sub-text: #98989F;
+  --danger: #FF453A;
+  --blue: #0A8EFF;
+  --border: rgba(255, 255, 255, 0.1);
+  --bg-secondary: #2C2C2E;
+
+  /* ====== v2.7.2 深色模式语义前景色（AA 达标） ====== */
+  --zone-peak-fg: #FF5A4B;
+  --zone-high-fg: #FF9500;
+  --zone-ovht-fg: #FF6B6B;
+  --zone-mid-fg: #0A8EFF;
+  --zone-active-fg: #E6A823;
+  --zone-low-fg: #30D158;
+  --zone-wait-fg: #C55CFA;
+
+  /* ====== v2.7.2 深色模式属性语义前景色（AA 达标） ====== */
+  --attr-big-fg: #FF7875;
+  --attr-small-fg: #74C8FF;
+  --attr-odd-fg: #C77DFF;
+  --attr-even-fg: #FFA94D;
+  --attr-warm-fg: #FFB44D;
+  --attr-hot-fg: #5BD672;
+  --attr-cold-fg: #FF6961;
+
+  /* ====== v2.7.2 深色通用语义前景色（AA 达标） ====== */
+  --fg-yellow: #FFCC00;
+  --fg-orange: #FF9500;
+  --fg-ios-blue: #409CFF;
+  --fg-purple: #C77DFF;
+  --fg-red: #FF6B6B;
+  --fg-green: #30D158;
+  --fg-ios-red: #FF6B6B;
+}
+
+/* ========== Glisse Liquid Glass 主题 ==========
+   仅设置 theming API 公开的 --lg-* 属性（见 .agents/skills/glisse/theming.md）。
+   对齐项目 WCAG AA 校准色（filled 按钮白字 >= 4.5:1）。
+   强调色可由设置页切换：--accent-fill / --accent-fill-dark 成对定义，
+   经 data-accent 覆盖后汇入 --lg-fill。 */
+:root {
+  --accent-fill: #0065DB;        /* 蓝（默认）：白字 5.41:1 */
+  --accent-fill-dark: #0078D4;   /* 蓝（深色）：白字 4.53:1 */
+  --lg-fill: var(--accent-fill);
+  --lg-destructive: #D62016;
+}
+
+:root[data-accent="green"] {
+  --accent-fill: #1D7F35;
+  --accent-fill-dark: #145A25;
+}
+
+:root[data-accent="orange"] {
+  --accent-fill: #B4530A;
+  --accent-fill-dark: #A05D00;
+}
+
+:root[data-accent="purple"] {
+  --accent-fill: #7C3AED;
+  --accent-fill-dark: #6D28D9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --lg-fill: var(--accent-fill-dark);
+    --lg-destructive: #FF453A;
+  }
+}
+
+[data-theme="dark"] {
+  --lg-fill: var(--accent-fill-dark);
+  --lg-destructive: #FF453A;
+}

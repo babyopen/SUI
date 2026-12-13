@@ -1,0 +1,252 @@
+/* ===================================
+   global.css - React 骨架全局样式
+   复刻旧项目 layout.css / ios-style.css 的布局结构，
+   玻璃质感由 Glisse 组件（Glass / TabBar）提供，此处只负责布局与排版。
+   加载顺序：tokens.css → global.css（glisse 样式由库自动注入，位于最前）
+   =================================== */
+
+/* ====== 基础重置 ====== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: var(--fs-base);
+  line-height: var(--lh-normal);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* ====== 应用外壳 ====== */
+.app-shell {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* ====== 固定顶部展示区（复刻 .top-box，仅主页显示） ====== */
+.top-box {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 99;
+  padding: calc(10px + var(--safe-top)) 16px 10px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.top-card {
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  height: var(--top-card-height);
+  display: flex;
+  flex-direction: column;
+}
+
+.top-title {
+  font-size: var(--fs-sm);
+  color: var(--sub-text);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  flex: none;
+}
+
+.top-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  align-content: flex-start;
+  /* 号码多时在卡片展示区内滚动，不溢出玻璃卡 */
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.top-nums::-webkit-scrollbar { width: 4px; }
+.top-nums::-webkit-scrollbar-thumb {
+  background: var(--lg-separator, rgba(120, 120, 128, 0.4));
+  border-radius: 2px;
+}
+
+/* ====== 主体内容区（复刻 .body-box） ====== */
+.body-box {
+  margin-top: calc(var(--top-offset) + var(--safe-top));
+  padding: 0 16px;
+  padding-bottom: calc(100px + var(--safe-bottom));
+}
+
+/* 非主页时顶部栏隐藏，内容上移 */
+.body-box.no-top {
+  margin-top: calc(16px + var(--safe-top));
+}
+
+/* ====== 页面面板切换 ====== */
+.page-panel {
+  display: none;
+}
+.page-panel.active {
+  display: block;
+  animation: fade-in var(--anim-normal) var(--ease-out);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ====== 通用卡片（内容容器，玻璃由 Glisse Glass 提供） ====== */
+.card-section {
+  margin-bottom: 16px;
+}
+
+.card-section-title {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+  margin: 0 0 10px 4px;
+}
+
+.card-body {
+  padding: 16px;
+}
+
+/* ====== 占位提示 ====== */
+.placeholder-tip {
+  text-align: center;
+  color: var(--sub-text);
+  font-size: var(--fs-md);
+  padding: 48px 16px;
+  line-height: 1.8;
+}
+
+.placeholder-tip .icon {
+  font-size: 32px;
+  display: block;
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+
+.placeholder-tag {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--bg-secondary);
+  color: var(--sub-text);
+  font-size: var(--fs-xs);
+}
+
+/* ====== 底部导航容器（复刻 .bottom-nav-wrapper，内部用 Glisse TabBar） ====== */
+.bottom-nav-wrapper {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 16px calc(8px + var(--safe-bottom));
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.bottom-nav {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+/* 让 Glisse TabBar 在容器内居中、占满可用宽度 */
+.bottom-nav .lg-tab-bar {
+  margin: 0 auto;
+}
+
+/* ====== 快捷导航（按钮由 Glisse Button 提供，这里只留排布） ======
+   绝对定位悬浮在 TabBar 右侧，避免作为 flex 项把 TabBar 挤离中心 */
+.quick-nav {
+  position: absolute;
+  right: 16px;
+  bottom: calc(8px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 220px;
+}
+
+.nav-tabs {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 220px;
+}
+
+/* ====== 全局 Toast（玻璃材质由 Glisse Glass 提供，这里只定位） ====== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(110px + var(--safe-bottom));
+  transform: translateX(-50%);
+  z-index: 1000;
+  font-size: var(--fs-md);
+  color: var(--lg-foreground, var(--text));
+  max-width: calc(100vw - 48px);
+  text-align: center;
+}
+
+/* ====== 设置页（外观 / 数据 / 关于） ====== */
+.settings-card .settings-head { padding: 14px 20px 2px; }
+.settings-card .settings-body { padding: 8px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.settings-label { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-md); font-weight: var(--fw-medium); color: var(--lg-foreground, var(--text)); }
+.settings-sub { font-size: var(--fs-xs); font-weight: var(--fw-normal); color: var(--sub-text); }
+.settings-value { font-size: var(--fs-md); color: var(--sub-text); }
+
+/* ====== 无障碍：焦点可见 ====== */
+:focus-visible {
+  outline: 2px solid var(--fg-ios-blue);
+  outline-offset: 2px;
+}
+
+/* ====== 减少动态效果偏好 ====== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
